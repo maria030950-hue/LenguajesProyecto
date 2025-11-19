@@ -21,14 +21,28 @@ modalDetalle.addEventListener('show.bs.modal', function (event) {
 });
 
 
-function abrirModal(button) {
-    document.getElementById('modalDetalle').style.display = 'block';
-    document.getElementById('modalNombre').innerText = button.dataset.nombre;
-    document.getElementById('modalPrecio').innerText = 'S/ ' + button.dataset.precio;
-    document.getElementById('nombreProducto').value = button.dataset.nombre;
-    document.getElementById('modalDescription').value = button.dataset.description;
-    document.getElementById('idProducto').value = button.dataset.id
+function abrirModal(elemento) {
+  const nombre = elemento.getAttribute("data-nombre");
+  const descripcion = elemento.getAttribute("data-description");
+  const precio = elemento.getAttribute("data-precio");
+  const id = elemento.getAttribute("data-id");
+  const imagenUrl = elemento.getAttribute("data-imagen");
+
+  document.getElementById("modalNombre").textContent = nombre;
+  document.getElementById("modalPrecio").textContent = "S/. " + precio;
+  document.getElementById("modalDescription").textContent = descripcion;
+  document.getElementById("modalImagen").src = imagenUrl;
+
+  document.getElementById("idProducto").value = id;
+  document.getElementById("nombreProducto").value = nombre;
+
+  document.getElementById("modalDetalle").style.display = "block";
 }
+
+function cerrarModal() {
+  document.getElementById("modalDetalle").style.display = "none";
+}
+
 
 function cerrarModal() {
     document.getElementById('modalDetalle').style.display = 'none';
