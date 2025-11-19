@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Carrito - UTPedidos</title>
+    <title>Catálogo - UTPedidos</title>
     
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -26,102 +26,158 @@
     <div th:replace="~{fragments/navbarUsuario :: navbarU}"></div>
 
     <!-- Contenido principal -->
-    <main class="">
-    <div class="container ">
-        <div class="row">
-            <div class="mt-6 col-md-12">
-                <div class="tabla-contenedor">
-                    <div class="table-responsive">
-                        <span class="text-warning" th:if="${carrito.isEmpty()}">No tienes productos en tu carrito agrega uno</span>
-                        <p>No olvidar una vez cancelado no hay reembolso</p>
-                        <table class="align-middle text-center w-100">
-                            <thead>
-                            <tr>
-                                <th>Imagen</th>
-                                <th>Producto</th>
-                                <th>Cantidad</th>
-                                <th>Precio unitario</th>
-                                <th>Subtotal</th>
-                                <th>Acciones</th>
-                            </tr>
-                            </thead>
+    <main>
+        <div th:if="${message}" id="mensaje-alerta" class="alert alert-success alert-dismissible fade show"
+             role="alert">
+            <span th:text="${message}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <!-- Sección de filtros de categoría -->
+        <section class="text-center my-4">
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <!-- Botón principal para mostrar/ocultar subcategorías -->
+                <a href="#" id="btn-menu-dia" class="btn-filtro rounded-pill">
+                    MENÚ DEL DÍA
+                </a>
 
-                            <tbody>
-                            <tr th:each="item : ${carrito}">
-                                <td><img th:src="@{${item.getIdProducto().imagenUrl}}" style="width: 60px;" alt="">
-                                </td>
-                                <td th:text="${item.getIdProducto().nombre}"></td>
-                                <td th:text="${item.cantidad}"></td>
-                                <td th:text="${item.getIdProducto().precio}"></td>
-                                <td class="subtotal" th:text="${item.total}"></td>
-                                <td>
-                                    <form th:action="@{/carrito/eliminar}" method="POST">
-                                        <input type="hidden" name="idUsuario" th:value="${item.getIdUsuario().idUsuario}">
-                                        <input type="hidden" name="idProducto" th:value="${item.getIdProducto().idProducto}">
-                                        <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
-                                    </form>
-                                </td>
-                            </tr>
-                            </tbody>
+                <!-- Otras categorías -->
+                <a class="btn-filtro rounded-pill filtro-general" th:href="@{/catalogo(categoria='Bebidas')}"
+                   th:classappend="${param.categoria} == 'Bebidas' ? ' activo' : ''">
+                    BEBIDAS
+                </a>
+                <a class="btn-filtro rounded-pill filtro-general" th:href="@{/catalogo(categoria='Snack')}"
+                   th:classappend="${param.categoria} == 'Snack' ? ' activo' : ''">
+                    SNACKS
+                </a>
+                <a class="btn-filtro rounded-pill filtro-general" th:href="@{/catalogo(categoria='Postres')}"
+                   th:classappend="${param.categoria} == 'Postres' ? ' activo' : ''">
+                    POSTRES
+                </a>
+            </div>
 
-                            <tfoot>
-                            <tr>
-                                <td colspan="5"><strong>Total:</strong></td>
-                                <td><strong id="totalCarrito">S/ 0.00</strong></td>
-                            </tr>
-                            </tfoot>
-                        </table>
-                        <div class="botones d-grid gap-2 d-md-flex justify-content-md-end mt-3">
-                            <a class="btn1 btn w-100 w-md-auto" th:href="@{/catalogo}">Añadir producto</a>
-                            <button type="button" class="btn btn-success btn-lg"
-                                    onclick="abrirModal()">Pagar</button>
+            <!-- Subcategorías del menú del día -->
+            <div id="botones-menu-dia" class="d-none d-flex justify-content-center gap-3 mt-3 flex-wrap">
+                <a class="btn-filtro btn-menu-extra rounded-pill" th:href="@{/catalogo(categoria='MENU ECONOMICO')}"
+                   th:classappend="${param.categoria} == 'MENU ECONOMICO' ? ' activo' : ''">
+                    Económico
+                </a>
+                <a class="btn-filtro btn-menu-extra rounded-pill" th:href="@{/catalogo(categoria='MENU EJECUTIVO')}"
+                   th:classappend="${param.categoria} == 'MENU EJECUTIVO' ? ' activo' : ''">
+                    Ejecutivo
+                </a>
+                <a class="btn-filtro btn-menu-extra rounded-pill" th:href="@{/catalogo(categoria='MENU UNIVERSITARIO')}"
+                   th:classappend="${param.categoria} == 'MENU UNIVERSITARIO' ? ' activo' : ''">
+                    Universitario
+                </a>
+            </div>
 
+        </section>
+
+
+
+        <!-- Barra de búsqueda -->
+        <section class="container mb-4">
+            <form method="get" th:action="@{/catalogo}" class="d-flex justify-content-center search-form">
+                <input class="form-control me-2 search-input" type="search" name="busqueda"
+                       placeholder="¿Algo que se te antoje?" th:value="${busquedaActual}">
+                <input type="hidden" name="categoria" th:value="${categoriaActual}" />
+                <button class="btn btn-outline-primary search-btn" type="submit">Buscar</button>
+            </form>
+            <!-- Mensaje si no se encuentra el producto -->
+            <div class="text-center mt-5" th:if="${noResultados}">
+                <div class="custom-alert d-inline-block px-4 py-3 shadow-sm rounded-4">
+                    <i class="bi bi-exclamation-circle me-2 fs-5"></i>
+                    Lo sentimos, no encontramos resultados para "<span th:text="${busquedaActual}"></span>".
+                    <br>
+                    <a th:href="@{/catalogo/}" class="btn custom-btn mt-3">Volver al menú general</a>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Cards de productos -->
+        <div class="container mt-4">
+            <div class="row">
+                <div class="col-md-4 mb-4" th:each="producto : ${productos}">
+                    <div class="card h-100 shadow-sm">
+                        <img th:src="@{${producto.imagenUrl}}" class="card-img-top" alt="Imagen del producto"
+                             style="height: 200px; object-fit: cover;">
+                        <div class="card-body d-flex flex-column text-center">
+                            <h5 class="card-title" th:text="${producto.nombre}"></h5>
+                            <p class="card-text text-muted">S/. <span th:text="${producto.precio}"></span></p>
+                            <p class="card-text text-muted"> <span th:text="${producto.descripcion}"></span> </p>
+                            <button class="btn btn-success mt-auto"
+                                    th:attr="data-nombre=${producto.nombre},data-description=${producto.descripcion},data-precio=${producto.precio},data-id=${producto.idProducto},data-imagen=${producto.imagenUrl}"
+                                    onclick="abrirModal(this)">
+                                Ver Detalles
+                            </button>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div id="modalDetalle" class="modal-custom">
-            <div class="modal-content-custom">
-                <span class="close" onclick="cerrarModal()">&times;</span>
-                <h5>Confirmar Pago</h5>
-                <form th:action="@{/pedidos/pedir}" method="post" id="formPago" > <!--onsubmit="return false;"-->
-                    <div th:if="${error}" class="alert alert-danger text-center">
-                        <span th:text="${error}"></span>
-                    </div>
 
-                    <div class="mb-3">
-                        <label for="metodo" class="form-label">Método de Pago</label>
-                        <select class="form-select" name="metodo" id="metodo" required>
-                            <option value="Yape">Yape</option>
-                        </select>
-                    </div>
+        <!-- Paginación -->
+        <nav th:if="${totalPages > 1}">
+            <ul class="pagination justify-content-center">
+                <!-- Botón anterior -->
+                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{'/catalogo'(categoria=${categoriaActual}, busqueda=${busquedaActual}, page=${currentPage - 1})}">Anterior</a>
+                </li>
+                <!-- Números de página -->
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                    th:classappend="${i == currentPage} ? 'active'">
+                    <a class="page-link"
+                       th:href="@{'/catalogo'(categoria=${categoriaActual}, busqueda=${busquedaActual}, page=${i})}"
+                       th:text="${i + 1}">1</a>
+                </li>
+                <!-- Botón siguiente -->
+                <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{'/catalogo'(categoria=${categoriaActual}, busqueda=${busquedaActual}, page=${currentPage + 1})}">Siguiente</a>
+                </li>
+            </ul>
+        </nav>
 
-                    <div class="mb-3">
-                        <label for="telefono" class="form-label">Número de Teléfono</label>
-                        <input type="tel" class="form-control" name="telefono" id="telefono" pattern="[0-9]{9}"
-                               required />
-                    </div>
 
-                    <div class="mb-3">
-                        <label for="codigo" class="form-label">Código de Verificación</label>
-                        <input type="text" class="form-control" name="codigo" id="codigo" required />
-                    </div>
 
-                    <div class="mb-3">
-                        <label for="horaRecojo" class="form-label">Hora de recojo</label>
-                        <input type="time" class="form-control" name="horaEntrega" id="horaRecojo" required />
-                    </div>
+        <!-- Modal -->
+<div id="modalDetalle" class="modal">
+  <div class="modal-contenido shadow-lg" style="border-radius: 15px; animation: fadeIn 0.3s; padding: 20px;">
+    <span class="cerrar" onclick="cerrarModal()" style="font-size: 24px;">&times;</span>
 
-                    <div class="d-flex justify-content-between">
-                        <button type="button" class="btn btn-secondary" onclick="cerrarModal()">Cancelar</button>
-                        <button type="submit" class="btn btn-success" onclick="confirmarPago()">Confirmar
-                            pago</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </main>
+    <!-- Imagen del producto -->
+    <img id="modalImagen" src="" alt="Imagen del producto"
+         style="width:100%; max-height:250px; object-fit:cover; border-radius:12px; margin-bottom:15px;">
+
+    <!-- Nombre del producto -->
+    <h2 id="modalNombre" style="color:#2c3e50; margin-top: 10px;"></h2>
+
+    <!-- Precio -->
+    <p id="modalPrecio" style="font-size: 20px; color:#27ae60; font-weight:bold;"></p>
+
+    <!-- Descripción -->
+    <p id="modalDescription" style="color:#555; margin-bottom:15px;"></p>
+
+    <!-- Formulario -->
+    <form method="post" th:action="@{/catalogo/subir}">
+      <input type="hidden" id="idProducto" name="idProducto">
+      <input type="hidden" name="idUsuario" value="1" id="idUsuario">
+      <input type="hidden" name="nombreProducto" id="nombreProducto">
+
+      <label style="font-weight:600;">Cantidad:</label>
+      <input type="number" name="cantidad" min="1" max="10" value="1" required
+             style="width:100%; padding:8px; border-radius:8px; border:1px solid #ccc; margin-bottom:10px;">
+
+      <button type="submit"
+              style="width:100%; background:#f39c12; padding:12px; border:none; border-radius:8px; font-size:16px; color:white; cursor:pointer; font-weight:bold; transition:0.2s;">
+        Agregar al carrito
+      </button>
+    </form>
+  </div>
+</div>
+
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/js/bootstrap.bundle.min.js"
@@ -133,6 +189,16 @@
     <script th:src="@{/js/notificacion.js}"></script>
     <script th:src="@{/js/suma.js}"></script>
     <script th:src="@{/js/filtro.js}"></script>
+    <script th:if="${message}">
+        document.addEventListener("DOMContentLoaded", function () {
+            const alerta = document.getElementById('mensaje-alerta');
+            setTimeout(() => {
+                // Usa Bootstrap para cerrar con animación
+                const bsAlert = bootstrap.Alert.getOrCreateInstance(alerta);
+                bsAlert.close();
+            }, 1500); // 1 segundos
+        });
+    </script>
 </body>
 
 </html>
